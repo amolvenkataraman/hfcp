@@ -1,0 +1,101 @@
+# Third-party host list
+
+The canonical list behind [§5.4](../core/05-third-parties.md#54-third-parties), version `2026-12-21.1`. Licence: MIT (see [LICENSE-MIT](../LICENSE-MIT.md)).
+
+An entry matches that domain and every subdomain; the most specific entry wins. Each category has an action and a level. Action 'refuse' is enforced like plaintext (never configurable away); 'warn' is allowed but shown to people. Level is the security lock a warned category sets: 'middleman' (amber) when the provider keeps TLS end to end and sees only who connects and when, 'compromised' (red) when it terminates TLS (decrypts) and can read every message. Refused categories are 'compromised', except 'platforms-e2ee' ('middleman': one company that sees metadata, not messages, as long as the chat is end-to-end encrypted; a bridged chat that isn't is red, spec [§10.7](../profiles/bridges.md#107-how-apps-show-bridged-conversations)). Admin additions can never soften a built-in entry, and an unknown category refuses. Servers MAY add entries, never remove them. Bridges are the bounded exception for their own network.
+
+## Categories
+
+| Category | Action | Level | Why |
+|---|---|---|---|
+| `push` | `refuse` | `compromised` | Vendor push relays (Google, Apple, Mozilla, Microsoft and others). Every wake-up, its timing and its recipient would pass through the vendor, under its terms. |
+| `messaging` | `refuse` | `compromised` | Hosted messaging, SMS and realtime APIs: third-party servers that carry messages. Bridges to carrier lines are the bounded exception. |
+| `platforms` | `refuse` | `compromised` | Messaging and social platforms run by one company, big tech or not, whose chats are not end-to-end encrypted, or which are big tech (WhatsApp, Telegram, Discord, Slack, Bluesky chat…): that company sees who talks to whom, and often what is said. Reached only by a bridge, never by HFCP itself, and a bridge to one is red. |
+| `platforms-e2ee` | `refuse` | `middleman` | Messaging services run by one company or organisation whose chats are end-to-end encrypted: Signal, Wire, Threema in E2E mode, and matrix.org, the big public Matrix server run by one organisation, where rooms are end-to-end encrypted by default for private chats. HFCP never contacts them itself; a bridge to one, or a household member's bridged account on one, is allowed with an amber lock: the company sees who talks to whom and when, but not what is said. A bridged chat there that isn't end-to-end encrypted is red, because the company can then read it. |
+| `rtc` | `refuse` | `compromised` | Public STUN/TURN and hosted media servers (including LiveKit Cloud). Call media and metadata would pass through a company's servers. |
+| `telemetry` | `refuse` | `compromised` | Analytics, crash reporting, ads, experiments and session recording. |
+| `cdn` | `refuse` | `compromised` | Hosted scripts, fonts, avatars and GIF search that a client would load: each load tells a company who is chatting, and it can change the code that runs. |
+| `ai` | `refuse` | `compromised` | Hosted AI and translation APIs: message text sent to them leaves your server. |
+| `bigtech` | `refuse` | `compromised` | Big-tech company services (Google, Apple, Microsoft, Meta, Amazon, ByteDance, Tencent…): control and data would go to the company. |
+| `relay` | `warn` | `middleman` | Managed tunnels and VPN relays that keep TLS end to end (Tailscale, including Funnel; ZeroTier; NetBird; ngrok TCP endpoints). The operator chose them; the provider can see who connects and when, not what's said. |
+| `relay-decrypting` | `warn` | `compromised` | Tunnels that terminate TLS (Cloudflare Tunnel, ngrok HTTP endpoints, localtunnel, Serveo, Pinggy…). Allowed when the operator chose them, but the provider decrypts the traffic and can read every message. |
+| `hosting` | `warn` | `compromised` | Third-party app hosting (GitHub Pages, Vercel, Netlify, Fly.io, Heroku…). Its edge terminates TLS: it can read every message to a server hosted there, and it serves (and could change) the code of a web client hosted there. |
+| `cloud` | `warn` | `middleman` | Cloud machines and storage (AWS, Azure, DigitalOcean, Backblaze…). Controllable and not bound by a messaging company's terms, but not your machine: the provider sees who connects and when, and runs the hardware. |
+| `cloud-decrypting` | `warn` | `compromised` | CDNs, edge proxies and load balancers that terminate TLS (Cloudflare's proxy, CloudFront, Akamai, Fastly, Azure Front Door, AWS load balancers…). Allowed when the operator chose them, but the provider decrypts the traffic and can read every message. |
+
+## Hosts
+
+Each entry covers the domain and all of its subdomains.
+
+### `push`
+
+`android.googleapis.com`, `exp.host`, `fcm.googleapis.com`, `fcmregistrations.googleapis.com`, `firebaseinstallations.googleapis.com`, `getui.com`, `jpush.cn`, `notify.windows.com`, `onesignal.com`, `p2.siacs.eu`, `push.apple.com`, `push.chatsecure.org`, `push.hicloud.com`, `push.monal-im.org`, `push.services.mozilla.com`, `push.tigase.im`, `pusher.com`, `pushwoosh.com`, `pushy.me`, `up.conversations.im`, `urbanairship.com`, `xmpush.xiaomi.com`.
+
+### `messaging`
+
+`ably.com`, `ably.io`, `bandwidth.com`, `bird.com`, `cometchat.com`, `firebasedatabase.app`, `firebaseio.com`, `firestore.googleapis.com`, `getstream.io`, `intercom.io`, `messagebird.com`, `nexmo.com`, `plivo.com`, `pubnub.com`, `sendbird.com`, `sinch.com`, `stream-io-api.com`, `telnyx.com`, `twilio.com`, `voip.ms`, `vonage.com`.
+
+### `platforms`
+
+`bsky.chat`, `discord.com`, `discord.gg`, `discordapp.com`, `discordapp.net`, `facebook.com`, `fbcdn.net`, `instagram.com`, `line.me`, `messenger.com`, `skype.com`, `slack.com`, `snapchat.com`, `t.me`, `telegram.org`, `twitter.com`, `viber.com`, `wechat.com`, `weixin.qq.com`, `whatsapp.com`, `whatsapp.net`, `x.com`, `zoom.us`.
+
+### `platforms-e2ee`
+
+`matrix.org`, `signal.org`, `threema.ch`, `threema.com`, `wire.com`.
+
+### `rtc`
+
+`8x8.vc`, `agora.io`, `daily.co`, `jit.si`, `livekit.cloud`, `metered.ca`, `metered.live`, `stunprotocol.org`, `whereby.com`, `xirsys.com`.
+
+### `telemetry`
+
+`adjust.com`, `amazon-adsystem.com`, `amplitude.com`, `app-measurement.com`, `appcenter.ms`, `applovin.com`, `appsflyer.com`, `branch.io`, `braze.com`, `bugfender.com`, `bugsnag.com`, `clarity.ms`, `crashlytics.com`, `datadoghq.com`, `datadoghq.eu`, `doubleclick.net`, `embrace.io`, `flurry.com`, `fullstory.com`, `google-analytics.com`, `googlesyndication.com`, `googletagmanager.com`, `grafana.net`, `honeybadger.io`, `hotjar.com`, `instabug.com`, `launchdarkly.com`, `logrocket.com`, `mixpanel.com`, `newrelic.com`, `nr-data.net`, `optimizely.com`, `plausible.io`, `posthog.com`, `raygun.com`, `rollbar.com`, `scorecardresearch.com`, `segment.com`, `segment.io`, `sentry.io`, `split.io`, `statsig.com`.
+
+### `cdn`
+
+`bootstrapcdn.com`, `esm.sh`, `fontawesome.com`, `giphy.com`, `gravatar.com`, `imgur.com`, `jquery.com`, `jsdelivr.net`, `jspm.io`, `polyfill.io`, `skypack.dev`, `tailwindcss.com`, `tenor.com`, `typekit.net`, `unpkg.com`.
+
+### `ai`
+
+`anthropic.com`, `cohere.ai`, `cohere.com`, `deepl.com`, `deepseek.com`, `groq.com`, `huggingface.co`, `microsofttranslator.com`, `mistral.ai`, `openai.com`, `openrouter.ai`, `perplexity.ai`, `replicate.com`, `together.ai`, `together.xyz`, `x.ai`.
+
+### `bigtech`
+
+`a2z.com`, `alibaba.com`, `alicdn.com`, `aliyun.com`, `amazon.com`, `apple-cloudkit.com`, `apple.com`, `baidu.com`, `bing.com`, `bytedance.com`, `byteoversea.com`, `cloudflare-dns.com`, `facebook.net`, `fb.com`, `ggpht.com`, `google.com`, `googleapis.com`, `googleusercontent.com`, `googlevideo.com`, `gstatic.com`, `gvt1.com`, `gvt2.com`, `hicloud.com`, `huawei.com`, `icloud-content.com`, `icloud.com`, `linkedin.com`, `live.com`, `meta.com`, `mi.com`, `microsoft.com`, `microsoftonline.com`, `msn.com`, `mzstatic.com`, `office.com`, `outlook.com`, `qq.com`, `samsung.com`, `tencent.com`, `threads.com`, `threads.net`, `tiktok.com`, `twimg.com`, `windows.com`, `xiaomi.com`, `yandex.net`, `yandex.ru`, `youtube.com`.
+
+### `relay`
+
+`bore.pub`, `husarnet.com`, `logmein.com`, `netbird.io`, `playit.gg`, `tailscale.com`, `tailscale.io`, `tcp.ap.ngrok.io`, `tcp.au.ngrok.io`, `tcp.eu.ngrok.io`, `tcp.in.ngrok.io`, `tcp.jp.ngrok.io`, `tcp.ngrok.io`, `tcp.sa.ngrok.io`, `ts.net`, `twingate.com`, `zerotier.com`.
+
+### `relay-decrypting`
+
+`cfargotunnel.com`, `cloudflareaccess.com`, `lhr.life`, `loca.lt`, `localhost.run`, `localtunnel.me`, `ngrok-free.app`, `ngrok-free.dev`, `ngrok.app`, `ngrok.com`, `ngrok.dev`, `ngrok.io`, `ngrok.pizza`, `pinggy.io`, `pinggy.link`, `pinggy.online`, `serveo.net`, `serveousercontent.com`, `trycloudflare.com`.
+
+### `hosting`
+
+`amplifyapp.com`, `appspot.com`, `azurestaticapps.net`, `azurewebsites.net`, `blogspot.com`, `cloudfunctions.net`, `codepen.io`, `codesandbox.io`, `firebaseapp.com`, `fly.dev`, `github.dev`, `github.io`, `githubusercontent.com`, `gitlab.io`, `glitch.me`, `herokuapp.com`, `netlify.app`, `netlify.com`, `onrender.com`, `pages.dev`, `railway.app`, `repl.co`, `replit.app`, `run.app`, `stackblitz.io`, `surge.sh`, `vercel.app`, `web.app`, `wixsite.com`, `workers.dev`.
+
+### `cloud`
+
+`amazonaws.com`, `azure.com`, `backblazeb2.com`, `digitaloceanspaces.com`, `linodeobjects.com`, `wasabisys.com`, `windows.net`.
+
+### `cloud-decrypting`
+
+`akamai.net`, `akamaihd.net`, `akamaized.net`, `azureedge.net`, `azurefd.net`, `b-cdn.net`, `cloudflare.com`, `cloudflare.net`, `cloudfront.net`, `edgekey.net`, `edgesuite.net`, `elb.amazonaws.com`, `fastly.com`, `fastly.net`, `fastlylb.net`.
+
+## Proxy headers
+
+Request headers that show a third-party proxy, CDN or tunnel terminated TLS in front of the server. Action: warn, level compromised (it decrypted the traffic, so the provider can read every message). Header names are case-insensitive; a value, when given, must appear in the header (case-insensitive).
+
+| Provider | Any of these headers |
+|---|---|
+| `cloudflare` | `cf-ray`, `cf-connecting-ip`, `cdn-loop: cloudflare` |
+| `cloudfront` | `x-amz-cf-id`, `via: cloudfront` |
+| `fastly` | `fastly-client-ip`, `fastly-ssl` |
+| `akamai` | `akamai-origin-hop`, `x-akamai-edgescape` |
+| `azure front door` | `x-azure-ref`, `x-azure-fdid` |
+| `google cloud` | `via: google` |
+| `heroku` | `via: vegur` |
+| `vercel` | `x-vercel-id` |
+| `netlify` | `x-nf-request-id` |
+| `fly.io` | `fly-request-id` |
